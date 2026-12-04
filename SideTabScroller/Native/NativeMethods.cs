@@ -28,13 +28,18 @@ internal static unsafe partial class NativeMethods
     internal const int PbtApmResumeAutomatic = 0x0012;
 
     internal const int GaRoot = 2;
-    internal const int GaRootOwner = 3;
     internal const int GwHwndNext = 2;
+    internal const uint GwOwner = 4;
     internal const int SwRestore = 9;
     internal const int DwmwaExtendedFrameBounds = 9;
     internal const int DwmwaCloaked = 14;
+    internal const int GwlStyle = -16;
     internal const int GwlExstyle = -20;
+    internal const uint WsPopup = 0x80000000;
+    internal const uint WsChild = 0x40000000;
     internal const int WsExTransparent = 0x20;
+    internal const uint WsExToolWindow = 0x00000080;
+    internal const uint WsExNoActivate = 0x08000000;
     internal const uint AsfwAny = unchecked((uint)-1);
     internal static readonly nint HwndBroadcast = new(0xffff);
 
@@ -149,9 +154,6 @@ internal static unsafe partial class NativeMethods
 
     [LibraryImport("user32.dll")]
     internal static partial nint GetAncestor(nint windowHandle, int flags);
-
-    [LibraryImport("user32.dll")]
-    internal static partial nint GetParent(nint windowHandle);
 
     [LibraryImport("user32.dll")]
     internal static partial nint GetWindow(nint windowHandle, uint uCmd);
@@ -346,6 +348,34 @@ internal static unsafe partial class NativeMethods
     internal static bool IsWindowCloaked(nint windowHandle)
     {
         return DwmGetWindowAttribute(windowHandle, DwmwaCloaked, out int cloaked, sizeof(int)) == 0 && cloaked != 0;
+    }
+
+    internal static bool IsTopLevelBrowserFrame(nint hWnd)
+    {
+        nint owner = GetWindow(hWnd, GwOwner);
+        uint style = unchecked((uint)GetWindowLongPtr(hWnd, GwlStyle));
+        uint exStyle = unchecked((uint)GetWindowLongPtr(hWnd, GwlExstyle));
+        return IsEligibleBrowserWindowStyle(owner, style, exStyle);
+    }
+
+    internal static bool IsEligibleBrowserWindowStyle(nint ownerHandle, uint style, uint exStyle)
+    {
+        if (ownerHandle != 0)
+        {
+            return false;
+        }
+
+        if ((style & (WsChild | WsPopup)) != 0)
+        {
+            return false;
+        }
+
+        if ((exStyle & (WsExToolWindow | WsExNoActivate)) != 0)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     internal static bool TryGetVisibleWindowBounds(nint windowHandle, out NativeRect rect)

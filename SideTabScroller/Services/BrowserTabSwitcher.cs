@@ -88,7 +88,7 @@ internal sealed class BrowserTabSwitcher : IDisposable
         }
 
         // 2. Cache miss: resolve whether cursor is over an unobscured browser window
-        if (!TryResolveBrowserWindow(point, start, root, settings, out var browserWindow))
+        if (!TryResolveBrowserWindow(point, root, settings, out var browserWindow))
         {
             // Cache non-transparent non-browser windows using cheap GetWindowRect (zero DWM IPC)
             if (root != 0)
@@ -479,6 +479,11 @@ internal sealed class BrowserTabSwitcher : IDisposable
             return false;
         }
 
+        if (!NativeMethods.IsTopLevelBrowserFrame(hWnd))
+        {
+            return false;
+        }
+
         if (!NativeMethods.IsChromiumWindowClass(hWnd))
         {
             return false;
@@ -507,102 +512,66 @@ internal sealed class BrowserTabSwitcher : IDisposable
 
     private bool TryResolveBrowserWindow(
         NativePoint point,
-        nint start,
         nint rootWindow,
         ScrollerSettingsSnapshot settings,
         out BrowserWindow browserWindow)
     {
-        // 1. Direct candidate path along parent chain (zero heap allocation via stackalloc)
-        Span<nint> seen = stackalloc nint[11];
-        int seenCount = 0;
-
-        TryAddCandidate(start, seen, ref seenCount);
-        TryAddCandidate(rootWindow, seen, ref seenCount);
-        if (start != 0)
+        if (rootWindow == 0)
         {
-            TryAddCandidate(NativeMethods.GetAncestor(start, NativeMethods.GaRootOwner), seen, ref seenCount);
-            var parent = NativeMethods.GetParent(start);
-            int depth = 0;
-            while (parent != 0 && depth++ < 8 && seenCount < seen.Length)
-            {
-                TryAddCandidate(parent, seen, ref seenCount);
-                parent = NativeMethods.GetParent(parent);
-            }
+            browserWindow = default;
+            return false;
         }
 
-        for (int i = 0; i < seenCount; i++)
+        // 1. Check the actual top-level window directly under cursor (never traverse GW_OWNER / GA_ROOTOWNER)
+        if (IsBrowserWindow(rootWindow, settings, out var processName, out var bounds))
         {
-            if (IsBrowserWindow(seen[i], settings, out var processName, out var bounds))
-            {
-                browserWindow = new BrowserWindow(seen[i], processName, bounds);
-                return true;
-            }
+            browserWindow = new BrowserWindow(rootWindow, processName, bounds);
+            return true;
         }
 
         // 2. Only fall back to Z-order walk when the top window under cursor is click-through (WS_EX_TRANSPARENT)
-        if (rootWindow != 0)
+        var rootExStyle = NativeMethods.GetWindowLongPtr(rootWindow, NativeMethods.GwlExstyle);
+        if ((rootExStyle & NativeMethods.WsExTransparent) == 0)
         {
-            var rootExStyle = NativeMethods.GetWindowLongPtr(rootWindow, NativeMethods.GwlExstyle);
-            if ((rootExStyle & NativeMethods.WsExTransparent) == 0)
-            {
-                browserWindow = default;
-                return false;
-            }
+            browserWindow = default;
+            return false;
+        }
 
-            var current = NativeMethods.GetWindow(rootWindow, NativeMethods.GwHwndNext);
-            int visibleEvaluated = 0;
-            int totalWalked = 0;
-            while (current != 0 && visibleEvaluated < MaxOverlayZOrderWalk && totalWalked++ < 1024)
+        var current = NativeMethods.GetWindow(rootWindow, NativeMethods.GwHwndNext);
+        int visibleEvaluated = 0;
+        int totalWalked = 0;
+        while (current != 0 && visibleEvaluated < MaxOverlayZOrderWalk && totalWalked++ < 1024)
+        {
+            if (NativeMethods.IsWindowVisible(current) &&
+                !NativeMethods.IsIconic(current) &&
+                !NativeMethods.IsWindowCloaked(current))
             {
-                if (NativeMethods.IsWindowVisible(current) &&
-                    !NativeMethods.IsIconic(current) &&
-                    !NativeMethods.IsWindowCloaked(current))
+                visibleEvaluated++;
+                if (NativeMethods.GetWindowRect(current, out var roughRect) && roughRect.Contains(point))
                 {
-                    visibleEvaluated++;
-                    if (NativeMethods.GetWindowRect(current, out var roughRect) && roughRect.Contains(point))
+                    var exStyle = NativeMethods.GetWindowLongPtr(current, NativeMethods.GwlExstyle);
+                    if ((exStyle & NativeMethods.WsExTransparent) != 0)
                     {
-                        var exStyle = NativeMethods.GetWindowLongPtr(current, NativeMethods.GwlExstyle);
-                        if ((exStyle & NativeMethods.WsExTransparent) != 0)
-                        {
-                            current = NativeMethods.GetWindow(current, NativeMethods.GwHwndNext);
-                            continue;
-                        }
-
-                        // Stop at the first non-transparent visible window covering the cursor
-                        if (IsBrowserWindow(current, settings, out var procName, out var bounds) && bounds.Contains(point))
-                        {
-                            browserWindow = new BrowserWindow(current, procName, bounds);
-                            return true;
-                        }
-
-                        break;
+                        current = NativeMethods.GetWindow(current, NativeMethods.GwHwndNext);
+                        continue;
                     }
-                }
 
-                current = NativeMethods.GetWindow(current, NativeMethods.GwHwndNext);
+                    // Stop at the first non-transparent visible window covering the cursor
+                    if (IsBrowserWindow(current, settings, out var procName, out var candidateBounds) && candidateBounds.Contains(point))
+                    {
+                        browserWindow = new BrowserWindow(current, procName, candidateBounds);
+                        return true;
+                    }
+
+                    break;
+                }
             }
+
+            current = NativeMethods.GetWindow(current, NativeMethods.GwHwndNext);
         }
 
         browserWindow = default;
         return false;
-    }
-
-    private static void TryAddCandidate(nint candidate, Span<nint> seen, ref int seenCount)
-    {
-        if (candidate == 0 || seenCount >= seen.Length)
-        {
-            return;
-        }
-
-        for (int i = 0; i < seenCount; i++)
-        {
-            if (seen[i] == candidate)
-            {
-                return;
-            }
-        }
-
-        seen[seenCount++] = candidate;
     }
 
     internal static bool IsPointInsideSidebar(NativePoint point, NativeRect bounds, ScrollerSettingsSnapshot settings, uint dpi)
