@@ -77,7 +77,9 @@ internal static unsafe partial class NativeMethods
     private const ushort VkRWin = 0x5C;
 
     private const uint InputKeyboard = 1;
+    private const uint KeyEventExtendedKey = 0x0001;
     private const uint KeyEventKeyUp = 0x0002;
+    private const uint MapVkToVsc = 0;
 
     internal const uint ProcessQueryLimitedInformation = 0x1000;
 
@@ -206,6 +208,9 @@ internal static unsafe partial class NativeMethods
 
     [LibraryImport("user32.dll", SetLastError = true)]
     private static partial uint SendInput(uint inputCount, Input* inputs, int inputSize);
+
+    [LibraryImport("user32.dll")]
+    private static partial uint MapVirtualKeyW(uint uCode, uint uMapType);
 
     [LibraryImport("user32.dll", SetLastError = true)]
     internal static partial ushort RegisterClassExW(WndClassExW* lpWndClass);
@@ -482,6 +487,14 @@ internal static unsafe partial class NativeMethods
 
     private static Input CreateKeyInput(ushort virtualKey, bool keyUp)
     {
+        uint flags = keyUp ? KeyEventKeyUp : 0;
+        if (IsExtendedKey(virtualKey))
+        {
+            flags |= KeyEventExtendedKey;
+        }
+
+        ushort scanCode = (ushort)(MapVirtualKeyW(virtualKey, MapVkToVsc) & 0xFF);
+
         return new Input
         {
             Type = InputKeyboard,
@@ -490,13 +503,18 @@ internal static unsafe partial class NativeMethods
                 Keyboard = new KeyboardInput
                 {
                     VirtualKey = virtualKey,
-                    ScanCode = 0,
-                    Flags = keyUp ? KeyEventKeyUp : 0,
+                    ScanCode = scanCode,
+                    Flags = flags,
                     Time = 0,
                     ExtraInfo = 0
                 }
             }
         };
+    }
+
+    private static bool IsExtendedKey(ushort virtualKey)
+    {
+        return virtualKey is VkPrior or VkNext;
     }
 
     [StructLayout(LayoutKind.Sequential)]
