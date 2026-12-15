@@ -11,6 +11,7 @@
         MinHeight="660"
         MinWidth="880"
         WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="Mica"
         Icon="Assets/app.ico">
@@ -50,6 +51,7 @@
                         </StackPanel>
                         <ui:ToggleSwitch x:Name="EnabledSwitch"
                                          Grid.Column="1"
+                                         AutomationProperties.Name="启用侧栏滚轮切换服务"
                                          VerticalAlignment="Center"
                                          Checked="ImmediateSettingControl_Changed"
                                          Unchecked="ImmediateSettingControl_Changed"
@@ -86,7 +88,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center">
-                                        <TextBlock Text="侧边栏宽度" FontWeight="Medium" />
+                                        <TextBlock Text="侧栏宽度" FontWeight="Medium" />
                                         <TextBlock Text="触发切换的侧栏鼠标感应区域宽度（像素）" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
                                     <TextBlock Grid.Row="0" Grid.Column="1"
@@ -96,6 +98,7 @@
                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                                     <Slider x:Name="SidebarWidthSlider"
                                                Grid.Row="1" Grid.ColumnSpan="2"
+                                               AutomationProperties.Name="侧栏宽度"
                                                Margin="0,10,0,0"
                                                Minimum="48"
                                                Maximum="260"
@@ -118,7 +121,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center">
                                         <TextBlock Text="顶部避让" FontWeight="Medium" />
-                                        <TextBlock Text="忽略顶部特定高度的滑轮动作，防止干扰标签页操作" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="忽略顶部指定高度的滚轮动作，防止干扰标签页操作" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
                                     <TextBlock Grid.Row="0" Grid.Column="1"
                                                Text="{Binding ElementName=TopInsetSlider, Path=Value, StringFormat={}{0:0}px}"
@@ -127,6 +130,7 @@
                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                                     <Slider x:Name="TopInsetSlider"
                                                Grid.Row="1" Grid.ColumnSpan="2"
+                                               AutomationProperties.Name="顶部避让"
                                                Margin="0,10,0,0"
                                                Minimum="0"
                                                Maximum="180"
@@ -149,7 +153,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Row="0" VerticalAlignment="Center">
                                         <TextBlock Text="底部避让" FontWeight="Medium" />
-                                        <TextBlock Text="忽略底部特定高度的滑轮动作" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="忽略底部指定高度的滚轮动作" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
                                     <TextBlock Grid.Row="0" Grid.Column="1"
                                                Text="{Binding ElementName=BottomInsetSlider, Path=Value, StringFormat={}{0:0}px}"
@@ -158,6 +162,7 @@
                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                                     <Slider x:Name="BottomInsetSlider"
                                                Grid.Row="1" Grid.ColumnSpan="2"
+                                               AutomationProperties.Name="底部避让"
                                                Margin="0,10,0,0"
                                                Minimum="0"
                                                Maximum="120"
@@ -187,8 +192,8 @@
                                         <TextBlock Text="模拟切换标签页所发送的键盘快捷键组合" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <RadioButton x:Name="ShortcutCtrlTabRadio" Content="Ctrl+Tab" Margin="0,0,8,0" Checked="ImmediateSettingControl_Changed" />
-                                        <RadioButton x:Name="ShortcutCtrlPageRadio" Content="Ctrl+Page" Checked="ImmediateSettingControl_Changed" />
+                                        <RadioButton x:Name="ShortcutCtrlTabRadio" Content="Ctrl+Tab" AutomationProperties.Name="切换快捷键：Ctrl+Tab" Margin="0,0,8,0" Checked="ImmediateSettingControl_Changed" />
+                                        <RadioButton x:Name="ShortcutCtrlPageRadio" Content="Ctrl+Page" AutomationProperties.Name="切换快捷键：Ctrl+Page" Checked="ImmediateSettingControl_Changed" />
                                     </StackPanel>
                                 </Grid>
 
@@ -204,7 +209,7 @@
                                         <TextBlock Text="反转滚动方向" FontWeight="Medium" />
                                         <TextBlock Text="颠倒滚轮向上/向下滚动时的标签页切换顺序" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                    <ui:ToggleSwitch x:Name="ReverseSwitch" Grid.Column="1" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
+                                    <ui:ToggleSwitch x:Name="ReverseSwitch" Grid.Column="1" AutomationProperties.Name="反转滚动方向" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
                                 </Grid>
 
                                 <!-- Swallow Wheel -->
@@ -215,9 +220,9 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="拦截已处理的滚轮事件" FontWeight="Medium" />
-                                        <TextBlock Text="拦截并吞噬已被处理的滑轮消息，防止底部网页随之滚动" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="拦截并吞噬已被处理的滚轮消息，防止底部网页随之滚动" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                    <ui:ToggleSwitch x:Name="SwallowWheelSwitch" Grid.Column="1" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
+                                    <ui:ToggleSwitch x:Name="SwallowWheelSwitch" Grid.Column="1" AutomationProperties.Name="拦截已处理的滚轮事件" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
                                 </Grid>
 
                                 <!-- Ignore Modifiers -->
@@ -230,7 +235,7 @@
                                         <TextBlock Text="修饰键忽略" FontWeight="Medium" />
                                         <TextBlock Text="按住 Ctrl / Alt / Shift / Win 等修饰键时忽略滚轮动作" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                    <ui:ToggleSwitch x:Name="IgnoreModifiersSwitch" Grid.Column="1" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
+                                    <ui:ToggleSwitch x:Name="IgnoreModifiersSwitch" Grid.Column="1" AutomationProperties.Name="修饰键忽略" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
                                 </Grid>
 
                                 <!-- Autofocus Browser -->
@@ -243,7 +248,7 @@
                                         <TextBlock Text="自动聚焦浏览器窗口" FontWeight="Medium" />
                                         <TextBlock Text="滚动时自动将焦点转移到浏览器窗口" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                    <ui:ToggleSwitch x:Name="AutofocusSwitch" Grid.Column="1" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
+                                    <ui:ToggleSwitch x:Name="AutofocusSwitch" Grid.Column="1" AutomationProperties.Name="自动聚焦浏览器窗口" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
                                 </Grid>
 
                                 <!-- Restore Focus -->
@@ -256,7 +261,7 @@
                                         <TextBlock Text="恢复原窗口焦点" FontWeight="Medium" />
                                         <TextBlock Text="滚动结束后尝试将活动焦点恢复到切换前的窗口" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                    <ui:ToggleSwitch x:Name="RestoreFocusSwitch" Grid.Column="1" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
+                                    <ui:ToggleSwitch x:Name="RestoreFocusSwitch" Grid.Column="1" AutomationProperties.Name="恢复原窗口焦点" VerticalAlignment="Center" Checked="ImmediateSettingControl_Changed" Unchecked="ImmediateSettingControl_Changed" />
                                 </Grid>
 
                                 <Separator Margin="0,8,0,16" Background="{DynamicResource CardStrokeColorDefaultBrush}" />
@@ -282,6 +287,7 @@
                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                                     <Slider x:Name="FocusDelaySlider"
                                                Grid.Row="1" Grid.ColumnSpan="2"
+                                               AutomationProperties.Name="聚焦等待延迟"
                                                Margin="0,10,0,0"
                                                Minimum="0"
                                                Maximum="120"
@@ -300,8 +306,9 @@
                         <ui:Card Margin="0,0,0,20" Padding="20">
                             <StackPanel>
                                 <TextBlock Text="浏览器进程" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
-                                <TextBlock Text="在此处添加受感应的浏览器进程列表（每行一个，不要包含 .exe 后缀）：" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" />
+                                <TextBlock Text="在此处添加受感应的浏览器进程列表（每行一个，.exe 后缀可省略）：" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,12" />
                                 <ui:TextBox x:Name="BrowserProcessesBox"
+                                             AutomationProperties.Name="浏览器进程列表"
                                              MinHeight="120"
                                              TextWrapping="Wrap"
                                              AcceptsReturn="True"
@@ -325,7 +332,7 @@
                                         <TextBlock Text="登录后自动运行" FontWeight="Medium" />
                                         <TextBlock x:Name="StartupStatusText" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                    <ui:ToggleSwitch x:Name="StartupSwitch" Grid.Column="1" VerticalAlignment="Center" Checked="StartupSwitch_Changed" Unchecked="StartupSwitch_Changed" />
+                                    <ui:ToggleSwitch x:Name="StartupSwitch" Grid.Column="1" AutomationProperties.Name="登录后自动运行" VerticalAlignment="Center" Checked="StartupSwitch_Changed" Unchecked="StartupSwitch_Changed" />
                                 </Grid>
                             </StackPanel>
                         </ui:Card>
@@ -341,7 +348,7 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <ui:SymbolIcon Symbol="Pulse24" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                                        <TextBlock x:Name="StatusText" Grid.Column="1" FontWeight="Medium" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="StatusText" Grid.Column="1" AutomationProperties.LiveSetting="Polite" FontWeight="Medium" VerticalAlignment="Center" />
                                     </Grid>
                                     
                                     <Grid Margin="0,0,0,8">
@@ -359,7 +366,7 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <ui:SymbolIcon Symbol="Settings24" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock x:Name="ConfigPathText" Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="ConfigPathText" Grid.Column="1" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center" />
                                     </Grid>
                                 </StackPanel>
                                 <WrapPanel>

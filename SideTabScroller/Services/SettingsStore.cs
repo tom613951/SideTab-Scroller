@@ -37,11 +37,19 @@ internal sealed class SettingsStore
                 settings.Normalize();
                 return settings;
             }
-            catch
+            catch (JsonException ex)
             {
+                ErrorLog.Write(ex);
+                BackupBrokenConfig();
                 var defaults = ScrollerSettings.CreateDefault();
                 Save(defaults);
                 return defaults;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A transient read failure must not overwrite the user's settings with defaults.
+                ErrorLog.Write(ex);
+                return ScrollerSettings.CreateDefault();
             }
         }
     }
@@ -50,20 +58,19 @@ internal sealed class SettingsStore
     {
         lock (_ioLock)
         {
-            Directory.CreateDirectory(ConfigDirectory);
-            settings.Normalize();
-
-            var json = JsonSerializer.Serialize(settings, SettingsJsonContext.Default.ScrollerSettings);
             var tempPath = ConfigPath + ".tmp";
-
             try
             {
+                Directory.CreateDirectory(ConfigDirectory);
+                settings.Normalize();
+
+                var json = JsonSerializer.Serialize(settings, SettingsJsonContext.Default.ScrollerSettings);
                 File.WriteAllText(tempPath, json, Utf8NoBom);
                 File.Move(tempPath, ConfigPath, overwrite: true);
             }
-            catch
+            catch (Exception ex)
             {
-                File.WriteAllText(ConfigPath, json, Utf8NoBom);
+                ErrorLog.Write(ex);
                 try
                 {
                     if (File.Exists(tempPath))
@@ -76,6 +83,18 @@ internal sealed class SettingsStore
                     // Ignore cleanup failure
                 }
             }
+        }
+    }
+
+    private void BackupBrokenConfig()
+    {
+        try
+        {
+            File.Copy(ConfigPath, ConfigPath + ".bad", overwrite: true);
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Write(ex);
         }
     }
 }

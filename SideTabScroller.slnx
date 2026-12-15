@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="SideTabScroller/SideTabScroller.csproj" />
+  <Project Path="tests/SideTabScroller.Tests/SideTabScroller.Tests.csproj" />
 </Solution>

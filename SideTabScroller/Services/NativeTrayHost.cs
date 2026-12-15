@@ -234,12 +234,12 @@ internal sealed unsafe class NativeTrayHost : IDisposable
         var snapshot = _controller.Snapshot;
         if (!snapshot.Enabled)
         {
-            return "侧栏滚轮切换标签 - 已停用";
+            return "侧栏滚轮切换标签：已停用";
         }
 
         return _controller.IsHookRunning
-            ? "侧栏滚轮切换标签 - 正在监听"
-            : "侧栏滚轮切换标签 - 钩子不可用";
+            ? "侧栏滚轮切换标签：正在监听"
+            : "侧栏滚轮切换标签：钩子不可用";
     }
 
     private string GetStatusText()
@@ -247,12 +247,12 @@ internal sealed unsafe class NativeTrayHost : IDisposable
         var snapshot = _controller.Snapshot;
         if (!snapshot.Enabled)
         {
-            return "状态: 已停用";
+            return "状态：已停用";
         }
 
         return _controller.IsHookRunning
-            ? "状态: 正在监听侧边栏滚轮"
-            : "状态: 鼠标钩子不可用";
+            ? "状态：正在监听侧栏滚轮"
+            : "状态：鼠标钩子不可用";
     }
 
     private void ShowContextMenu()

@@ -56,15 +56,17 @@ public sealed class ScrollerSettings
 
     public void Normalize()
     {
-        SidebarWidth = Math.Clamp(SidebarWidth, 32, 400);
-        TopInset = Math.Clamp(TopInset, 0, 400);
-        BottomInset = Math.Clamp(BottomInset, 0, 240);
-        FocusDelayMilliseconds = Math.Clamp(FocusDelayMilliseconds, 0, 500);
+        SidebarWidth = Math.Clamp(SidebarWidth, 48, 260);
+        TopInset = Math.Clamp(TopInset, 0, 180);
+        BottomInset = Math.Clamp(BottomInset, 0, 120);
+        FocusDelayMilliseconds = Math.Clamp(FocusDelayMilliseconds, 0, 120);
 
+        BrowserProcessNames ??= [];
         BrowserProcessNames = BrowserProcessNames
+            .Where(name => !string.IsNullOrWhiteSpace(name))
             .Select(name => name.Trim())
-            .Where(name => name.Length > 0)
             .Select(name => name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name)
+            .Where(name => name.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 

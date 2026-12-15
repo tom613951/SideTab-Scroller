@@ -96,12 +96,9 @@ internal sealed class AppController : IDisposable
 
     public void UpdateSettings(ScrollerSettings updated, bool saveImmediately)
     {
-        bool shouldRestartOrSyncHook;
-
         lock (_settingsLock)
         {
             updated.Normalize();
-            shouldRestartOrSyncHook = updated.Enabled != _settings.Enabled;
             _settings = updated.Clone();
             Volatile.Write(ref _snapshot, new ScrollerSettingsSnapshot(_settings));
 
@@ -118,10 +115,8 @@ internal sealed class AppController : IDisposable
             }
         }
 
-        if (shouldRestartOrSyncHook)
-        {
-            SyncHookWithEnabledState();
-        }
+        // StartCore/StopCore are idempotent; syncing here also retries a failed hook start after a settings change.
+        SyncHookWithEnabledState();
 
         NotifyStateChanged();
     }
@@ -226,9 +221,15 @@ internal sealed class AppController : IDisposable
         }
 
         _disposed = true;
-        FlushPendingSave();
-        _saveDebounceTimer.Dispose();
-        _mouseWheelHook.Dispose();
-        _tabSwitcher.Dispose();
+        try
+        {
+            SafeFlushPendingSave();
+        }
+        finally
+        {
+            _saveDebounceTimer.Dispose();
+            _mouseWheelHook.Dispose();
+            _tabSwitcher.Dispose();
+        }
     }
 }

@@ -5,6 +5,7 @@ namespace SideTabScroller.Services;
 
 internal static class ErrorLog
 {
+    private static readonly object SyncRoot = new();
     private static readonly string LogDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "SideTabScroller");
@@ -15,8 +16,11 @@ internal static class ErrorLog
     {
         try
         {
-            Directory.CreateDirectory(LogDirectory);
-            File.AppendAllText(LogPath, $"{DateTime.Now:O}{Environment.NewLine}{Format(exception)}{Environment.NewLine}{Environment.NewLine}");
+            lock (SyncRoot)
+            {
+                Directory.CreateDirectory(LogDirectory);
+                File.AppendAllText(LogPath, $"{DateTime.Now:O}{Environment.NewLine}{Format(exception)}{Environment.NewLine}{Environment.NewLine}");
+            }
         }
         catch
         {

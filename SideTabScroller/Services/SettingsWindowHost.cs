@@ -264,10 +264,13 @@ internal sealed class WpfSettingsWindowBackend : ISettingsWindowBackend
     {
         lock (_syncLock)
         {
-            if (_shuttingDown || _window != null)
+            if (_shuttingDown || _window != null || _trimTimer is null)
             {
                 return;
             }
+
+            _trimTimer?.Dispose();
+            _trimTimer = null;
         }
 
         GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;

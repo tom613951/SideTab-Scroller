@@ -25,12 +25,18 @@ SideTab Scroller 是一个 Windows 桌面工具。当鼠标指针悬停在 Chrom
 
 ## 构建与发布
 
-环境要求：.NET 10 SDK。
+环境要求：.NET 10 SDK。项目依赖：WPF-UI 4.3.0。
 
 构建项目：
 
 ```powershell
 dotnet build .\SideTabScroller.slnx -c Release
+```
+
+运行自动化自测：
+
+```powershell
+dotnet run --project .\tests\SideTabScroller.Tests\SideTabScroller.Tests.csproj -c Release
 ```
 
 发布依赖框架单文件版本（Windows x64）：
